@@ -1,5 +1,5 @@
 import { send } from '@vercel/queue';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
 import { naJanela } from './_avisos.js';
 
 export async function envia(aparelhos, aviso) {

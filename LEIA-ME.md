@@ -24,8 +24,8 @@ A Vercel publica sozinha o que chega ao ramo principal. A pasta raiz do projeto 
    vence em até 40 minutos, com a espera exata.
 3. Na hora, `api/disparo.js` relê a lista. Se o compromisso mudou ou foi apagado, não envia.
 
-Variáveis na Vercel: `VAPID_PUBLICA`, `VAPID_PRIVADA` (secreta) e `VAPID_ASSUNTO` (endereço do
-app). A pública também está em `web/index.html`. Trocar as chaves exige religar os avisos em cada
+Variáveis na Vercel: `VAPID_PUBLICA`, `VAPID_PRIVADA` (secreta) e `VAPID_ASSUNTO` (endereço de
+contato). A pública também está em `web/index.html`. Trocar as chaves exige religar os avisos em cada
 aparelho.
 
 ## Testes

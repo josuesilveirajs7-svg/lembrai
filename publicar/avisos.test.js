@@ -21,3 +21,19 @@ test('recusa endereços e códigos estranhos', () => {
     assert.ok(!enderecoValido({ endpoint, keys: k }), endpoint);
   assert.ok(!codigoValido('../usuarios/x') && codigoValido('a'.repeat(36)));
 });
+test('o servidor carrega e envia com a biblioteca real', async () => {
+  const webpush = await import('web-push');
+  const { createECDH, randomBytes } = await import('node:crypto');
+  const { publicKey, privateKey } = webpush.generateVAPIDKeys();
+  Object.assign(process.env, { VAPID_ASSUNTO: 'https://exemplo.com', VAPID_PUBLICA: publicKey, VAPID_PRIVADA: privateKey });
+  const { envia } = await import('./api/_envio.js');
+  assert.equal(typeof (await import('./api/avisos.js')).POST, 'function');
+  assert.equal(typeof (await import('./api/disparo.js')).POST, 'function');
+  const dh = createECDH('prime256v1'); dh.generateKeys();
+  const keys = { p256dh: dh.getPublicKey('base64url'), auth: randomBytes(16).toString('base64url') };
+  // Porta fechada: chega até a rede (criptografia e chaves certas) e conta zero entregas.
+  assert.equal(await envia([{ endpoint: 'https://127.0.0.1:9/x', keys }], { titulo: 'a' }), 0);
+  webpush.setVapidDetails('https://exemplo.com', publicKey, privateKey);
+  const d = await webpush.generateRequestDetails({ endpoint: 'https://127.0.0.1:9/x', keys }, 'oi');
+  assert.ok(d.body.length > 0);
+});
