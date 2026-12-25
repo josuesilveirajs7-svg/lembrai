@@ -68,6 +68,31 @@ void main() {
     await fim(t);
   });
 
+  testWidgets('resumo marca item de lista e desfaz', (t) async {
+    await abre(t);
+    app.salvaNota(Nota(titulo: 'Mercado', itens: [ItemLista('Arroz')]));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Resumo'));
+    await t.pumpAndSettle();
+    expect(find.text('Nada marcado'), findsOneWidget);
+    final caixa = find.byWidgetPredicate(
+      (w) => w is Checkbox && w.semanticLabel != null,
+    );
+    await t.tap(caixa);
+    await t.pumpAndSettle();
+    expect(app.notas.single.itens.single.feito, isTrue);
+    expect(caixa, findsNothing);
+    await t.tap(find.text('Desfazer'));
+    await t.pumpAndSettle();
+    expect(app.notas.single.itens.single.feito, isFalse);
+    for (final p in ['Semana', 'Mês']) {
+      await t.tap(find.text(p).last);
+      await t.pumpAndSettle();
+      expect(find.text('Arroz'), findsOneWidget);
+    }
+    await fim(t);
+  });
+
   testWidgets('nota vazia não é salva', (t) async {
     await abre(t);
     await t.tap(find.text('Lista'));

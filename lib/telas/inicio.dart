@@ -10,6 +10,7 @@ import 'cartao_nota.dart';
 import 'editor_evento.dart';
 import 'editor_nota.dart';
 import 'configuracoes.dart';
+import 'resumo.dart';
 
 final abaAtual = ValueNotifier(0);
 
@@ -87,10 +88,10 @@ class _TelaInicioState extends State<TelaInicio> {
         bottom: false,
         child: IndexedStack(
           index: aba,
-          children: const [AbaNotas(), AbaAgenda()],
+          children: const [AbaNotas(), AbaAgenda(), AbaResumo()],
         ),
       ),
-      floatingActionButton: aba == 0
+      floatingActionButton: aba != 1
           ? null
           : Row(
               mainAxisSize: MainAxisSize.min,
@@ -131,6 +132,11 @@ class _TelaInicioState extends State<TelaInicio> {
                 icon: Icon(Icons.calendar_month_outlined),
                 selectedIcon: Icon(Icons.calendar_month),
                 label: 'Agenda',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.summarize_outlined),
+                selectedIcon: Icon(Icons.summarize),
+                label: 'Resumo',
               ),
             ],
           ),

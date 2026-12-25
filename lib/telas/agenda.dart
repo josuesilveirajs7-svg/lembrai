@@ -257,15 +257,15 @@ class _Mes extends StatelessWidget {
               style: TextStyle(color: c.onSurfaceVariant),
             ),
           ),
-        for (final o in doDia) _Linha(o),
+        for (final o in doDia) LinhaEvento(o),
       ],
     );
   }
 }
 
-class _Linha extends StatelessWidget {
+class LinhaEvento extends StatelessWidget {
   final Ocorrencia o;
-  const _Linha(this.o);
+  const LinhaEvento(this.o, {super.key});
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);

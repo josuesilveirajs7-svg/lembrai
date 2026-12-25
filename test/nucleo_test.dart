@@ -4,8 +4,11 @@ import 'dart:typed_data';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'package:lembrai/interpretador.dart';
 import 'package:lembrai/modelos.dart';
+import 'package:lembrai/resumo.dart';
 
 // Sexta, 25/12/2026, 10h.
 final agora = DateTime(2026, 12, 25, 10);
@@ -27,6 +30,11 @@ void frase(
 }
 
 void main() {
+  setUpAll(() async {
+    Intl.defaultLocale = 'pt_BR';
+    await initializeDateFormatting('pt_BR');
+  });
+
   group('frases', () {
     frase('dentista terça às 15h', 'Dentista', DateTime(2026, 12, 29, 15));
     frase(
@@ -224,5 +232,74 @@ Levar 2 malas
     for (final (i, m) in pos.indexed) {
       expect(t.substring(int.parse(m.group(1)!)), startsWith('${i + 1} 0 obj'));
     }
+  });
+
+  group('resumo', () {
+    Evento ev(
+      String t,
+      DateTime i, {
+      Repeticao r = Repeticao.nunca,
+      List<int>? d,
+    }) => Evento(
+      titulo: t,
+      inicio: i,
+      fim: i.add(const Duration(hours: 1)),
+      repeticao: r,
+      diasSemana: d,
+    );
+    final eventos = [
+      ev('Café', DateTime(2026, 12, 25, 8)),
+      ev('Dentista', DateTime(2026, 12, 25, 15)),
+      ev('Viagem', DateTime(2026, 12, 28, 9)),
+      ev(
+        'Academia',
+        DateTime(2026, 12, 2, 7),
+        r: Repeticao.semanal,
+        d: [1, 3, 5],
+      ),
+      ev('Janeiro', DateTime(2027, 1, 1, 9)),
+    ];
+    final notas = [
+      Nota(
+        titulo: 'Mercado',
+        itens: [ItemLista('Arroz'), ItemLista('Sal', true)],
+        alterada: DateTime(2026, 12, 20, 9),
+      ),
+      Nota(titulo: 'Velha', alterada: DateTime(2026, 11, 3)),
+      Nota(titulo: 'Lixo', alterada: agora, lixeira: agora),
+    ];
+    Resumo r(Periodo p, [DateTime? d]) =>
+        Resumo(p, d ?? agora, agora, eventos, notas);
+
+    test('dia', () {
+      final x = r(Periodo.dia);
+      expect(x.titulo, '3 compromissos');
+      expect(x.frase, 'O próximo é Dentista, às 15:00.');
+      expect(x.pendentes.single.$2, 0);
+      expect(x.notas, isEmpty);
+    });
+    test('semana vai de domingo a sábado', () {
+      final x = r(Periodo.semana);
+      expect(
+        (x.de, x.antesDe),
+        (DateTime(2026, 12, 20), DateTime(2026, 12, 27)),
+      );
+      expect(x.dias.length, 7);
+      expect(x.titulo, '5 compromissos');
+      expect(x.notas.single.titulo, 'Mercado');
+      final prox = r(Periodo.semana, DateTime(2026, 12, 28));
+      expect(
+        prox.frase,
+        startsWith('O primeiro é Academia, segunda-feira, 28'),
+      );
+      expect(prox.pendentes, isEmpty);
+    });
+    test('mês junta o que se repete', () {
+      final x = r(Periodo.mes);
+      expect(x.series.single.vezes.length, 13);
+      expect(x.dias.keys, [DateTime(2026, 12, 25), DateTime(2026, 12, 28)]);
+      expect(x.titulo, '16 compromissos');
+      expect(r(Periodo.mes, DateTime(2026, 10, 3)).titulo, 'Nada marcado');
+    });
   });
 }
