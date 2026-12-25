@@ -67,6 +67,16 @@
       ]
     },
     {
+      "name": "Escanear documento",
+      "url": "./?novo=scanner",
+      "icons": [
+        {
+          "src": "icons/lembrai-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Nova foto",
       "url": "./?novo=foto",
       "icons": [

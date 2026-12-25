@@ -1,5 +1,5 @@
 // Deixa o Lembraí abrir sem internet. Os dados ficam com o Firestore.
-const CACHE = 'lembrai-2';
+const CACHE = 'lembrai-3';
 const FIXOS = ['https://fonts.gstatic.com', 'https://www.gstatic.com'];
 
 const serve = (url) => {
@@ -28,7 +28,7 @@ async function responde(req, e) {
   const chave = req.mode === 'navigate' ? url.origin + new URL(registration.scope).pathname : req.url;
   const guardado = await c.match(chave);
   // Arquivos com versão no endereço, ou grandes e estáveis, não mudam.
-  const estavel = url.origin !== location.origin || url.pathname.includes('/ocr/');
+  const estavel = url.origin !== location.origin || (url.pathname.includes('/ocr/') || url.pathname.endsWith('/opencv.js'));
   if (guardado && estavel) return guardado;
   const rede = fetch(req).then(async (r) => {
     if (r.ok) await c.put(chave, r.clone());

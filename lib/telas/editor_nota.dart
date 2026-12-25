@@ -9,13 +9,16 @@ import '../estado.dart';
 import '../interpretador.dart';
 import '../modelos.dart';
 import '../servicos/leitor_texto.dart';
+import '../servicos/navegador.dart';
+import '../servicos/pdf.dart';
 import '../servicos/voz.dart';
 import '../tema.dart';
 import 'cartao_nota.dart';
 import 'desenho.dart';
 import 'editor_evento.dart';
+import 'scanner.dart';
 
-enum Captura { texto, lista, voz, desenho, foto }
+enum Captura { texto, lista, voz, desenho, foto, scanner }
 
 Future<void> criaNota(BuildContext context, Captura c) => Navigator.of(context)
     .push(MaterialPageRoute(builder: (_) => EditorNota(Nota(), captura: c)));
@@ -78,6 +81,8 @@ class _EditorNotaState extends State<EditorNota> {
         _desenha();
       case Captura.foto:
         _foto();
+      case Captura.scanner:
+        _escaneia();
     }
   }
 
@@ -213,6 +218,41 @@ class _EditorNotaState extends State<EditorNota> {
     );
     if (r == null || !mounted) return;
     _anexa(TipoAnexo.desenho, r.png, tracos: r.tracos, noLugarDe: editar);
+  }
+
+  Future<void> _escaneia() async {
+    if (!temScanner) return avisa('O scanner funciona na versão web.');
+    final paginas = await Navigator.of(context).push<List<Uint8List>>(
+      MaterialPageRoute(builder: (_) => const TelaScanner()),
+    );
+    if (paginas == null || !mounted) return;
+    for (final p in paginas) {
+      _anexa(TipoAnexo.documento, p);
+    }
+    avisa('Documento salvo na nota', acao: 'Gerar PDF', aoTocar: _pdf);
+  }
+
+  /// Junta os documentos da nota ou, se não houver, as fotos.
+  Future<void> _pdf() async {
+    if (!mounted) return;
+    var l = n.anexos.where((a) => a.tipo == TipoAnexo.documento).toList();
+    if (l.isEmpty) l = n.anexos.where((a) => a.tipo == TipoAnexo.foto).toList();
+    setState(() => _ocupado = true);
+    try {
+      final paginas = [for (final a in l) await app.leArquivo(a.id, a.partes)]
+          .where(ehJpeg)
+          .toList();
+      if (!mounted) return;
+      if (paginas.isEmpty) {
+        avisa('Não há páginas para gerar o PDF.');
+      } else {
+        entregaPdf(context, paginas, _titulo.text);
+      }
+    } catch (e) {
+      debugPrint('PDF: $e');
+      avisa('Conecte-se à internet para gerar o PDF.');
+    }
+    if (mounted) setState(() => _ocupado = false);
   }
 
   Future<void> _foto() async {
@@ -359,6 +399,8 @@ class _EditorNotaState extends State<EditorNota> {
         _salva();
         if (n.comoTexto.isEmpty) return avisa('Esta nota não tem texto.');
         SharePlus.instance.share(ShareParams(text: n.comoTexto));
+      case 'pdf':
+        _pdf();
       case 'arquivar':
         n.arquivada = !n.arquivada;
         _sujo = true;
@@ -445,6 +487,11 @@ class _EditorNotaState extends State<EditorNota> {
                       value: 'enviar',
                       child: Text('Enviar texto'),
                     ),
+                    if (imagens.any((a) => a.tipo != TipoAnexo.desenho))
+                      const PopupMenuItem(
+                        value: 'pdf',
+                        child: Text('Gerar PDF'),
+                      ),
                     PopupMenuItem(
                       value: 'arquivar',
                       child: Text(n.arquivada ? 'Desarquivar' : 'Arquivar'),
@@ -630,6 +677,11 @@ class _EditorNotaState extends State<EditorNota> {
                             (Icons.graphic_eq, 'Gravar', _grava),
                             (Icons.draw_outlined, 'Desenho', _desenha),
                             (Icons.photo_camera_outlined, 'Foto', _foto),
+                            (
+                              Icons.document_scanner_outlined,
+                              'Scanner',
+                              _escaneia,
+                            ),
                             (Icons.checklist, 'Lista', _novoItem),
                           ])
                             Expanded(
@@ -822,11 +874,11 @@ class _VerImagem extends StatelessWidget {
       foregroundColor: Colors.white,
       actions: [
         if (!somenteLeitura) ...[
-          if (a.tipo == TipoAnexo.foto) ...[
+          if (a.tipo != TipoAnexo.desenho) ...[
             IconButton(
               tooltip: 'Copiar o texto da foto para a nota',
               onPressed: () => Navigator.pop(context, 'texto'),
-              icon: const Icon(Icons.document_scanner_outlined),
+              icon: const Icon(Icons.text_fields),
             ),
             IconButton(
               tooltip: 'Rabiscar na foto',

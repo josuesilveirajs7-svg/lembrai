@@ -181,6 +181,7 @@ class BarraCaptura extends StatelessWidget {
             botao(Captura.voz, Icons.mic_none, 'Voz'),
             botao(Captura.desenho, Icons.draw_outlined, 'Desenho'),
             botao(Captura.foto, Icons.photo_camera_outlined, 'Foto'),
+            botao(Captura.scanner, Icons.document_scanner_outlined, 'Scanner'),
           ],
         ),
       ),

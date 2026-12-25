@@ -1,4 +1,5 @@
 import 'dart:js_interop';
+import 'dart:typed_data';
 
 @JS('lembraiInstalado')
 external bool _instalado();
@@ -39,3 +40,31 @@ Future<bool> chamaAvisos(String codigo, bool teste) async =>
     (await _avisos(codigo, teste).toDart).toDart;
 void aoTocarAviso(void Function(String id) f) =>
     _aoTocar = ((String id) => f(id)).toJS;
+
+@JS('lembraiScanner')
+external JSPromise<JSAny> _scanner(
+  String op,
+  String chave,
+  JSUint8Array? bytes,
+  String opcoes,
+);
+@JS('lembraiBaixa')
+external void _baixa(JSUint8Array b, String nome, String tipo);
+
+bool get temScanner => true;
+
+/// Carrega o motor antes de a foto chegar.
+void aqueceScanner() =>
+    _scanner('aquece', '', null, '').toDart.then((_) {}, onError: (_) {});
+Future<String> scannerTexto(String chave, Uint8List foto) async =>
+    ((await _scanner('detecta', chave, foto.toJS, '').toDart) as JSString)
+        .toDart;
+Future<Uint8List> scannerImagem(
+  String op,
+  String chave,
+  Uint8List foto,
+  String opcoes,
+) async =>
+    ((await _scanner(op, chave, foto.toJS, opcoes).toDart) as JSUint8Array)
+        .toDart;
+void baixa(Uint8List b, String nome, String tipo) => _baixa(b.toJS, nome, tipo);

@@ -1,3 +1,8 @@
+import 'package:lembrai/servicos/pdf.dart';
+
+import 'dart:typed_data';
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lembrai/interpretador.dart';
 import 'package:lembrai/modelos.dart';
@@ -198,5 +203,26 @@ Levar 2 malas
       final e = ev(DateTime(2027, 1, 4, 9), Repeticao.semanal, dias: [1]);
       expect(Evento.fromMap(e.id, e.toMap()).toMap(), e.toMap());
     });
+  });
+
+  test('PDF junta as páginas com posições certas', () {
+    // Cabeçalho mínimo de JPEG: 200 x 300, 3 cores.
+    final j = Uint8List.fromList([
+      0xFF, 0xD8, 0xFF, 0xE0, 0, 4, 0, 0, //
+      0xFF, 0xC0, 0, 17, 8, 1, 44, 0, 200, 3, 1, 17, 0, 0xFF, 0xD9,
+    ]);
+    final pdf = montaPdf([j, j]);
+    final t = latin1.decode(pdf);
+    expect(t, contains('/Count 2'));
+    expect(t, contains('/Width 200 /Height 300'));
+    final inicio = int.parse(
+      RegExp(r'startxref\n(\d+)').firstMatch(t)!.group(1)!,
+    );
+    expect(t.substring(inicio, inicio + 4), 'xref');
+    final pos = RegExp(r'(\d{10}) 00000 n').allMatches(t).toList();
+    expect(pos.length, 8);
+    for (final (i, m) in pos.indexed) {
+      expect(t.substring(int.parse(m.group(1)!)), startsWith('${i + 1} 0 obj'));
+    }
   });
 }

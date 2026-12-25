@@ -69,6 +69,35 @@
       if (e.data?.evento) window.lembraiAoTocar?.(e.data.evento);
     });
 
+    // Scanner de documentos (ver scanner/scanner.js). Só baixa no primeiro uso.
+    let motor = null, pedidos = 0;
+    const abertos = new Map();
+    window.lembraiScanner = (op, chave, bytes, opcoes) => new Promise((ok, erro) => {
+      if (!motor) {
+        motor = new Worker('scanner/scanner.js');
+        motor.onmessage = ({ data }) => {
+          const p = abertos.get(data.id);
+          abertos.delete(data.id);
+          data.erro ? p.erro(new Error(data.erro)) : p.ok(data.r);
+        };
+        motor.onerror = (e) => {
+          motor = null;
+          for (const p of abertos.values()) p.erro(new Error(e.message || 'scanner'));
+          abertos.clear();
+        };
+      }
+      const id = ++pedidos;
+      abertos.set(id, { ok, erro });
+      motor.postMessage({ id, op, chave, bytes, opcoes });
+    });
+    window.lembraiBaixa = (bytes, nome, tipo) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([bytes], { type: tipo }));
+      a.download = nome;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    };
+
     // Texto de fotos, lido no próprio aparelho. Só baixa no primeiro uso.
     let leitor = null;
     window.lembraiLeTexto = async (bytes) => {

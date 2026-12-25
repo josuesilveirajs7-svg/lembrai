@@ -23,7 +23,7 @@ class ItemLista {
       ItemLista(m['t'] as String? ?? '', m['f'] as bool? ?? false);
 }
 
-enum TipoAnexo { foto, desenho, audio }
+enum TipoAnexo { foto, desenho, audio, documento }
 
 class Anexo {
   final String id;
@@ -57,7 +57,7 @@ class Anexo {
 
   factory Anexo.fromMap(Map m) => Anexo(
     id: m['id'] as String,
-    tipo: TipoAnexo.values.byName(m['tipo'] as String),
+    tipo: TipoAnexo.values.asNameMap()[m['tipo']] ?? TipoAnexo.foto,
     partes: m['partes'] as int? ?? 1,
     segundos: m['segundos'] as int? ?? 0,
     tracosId: m['tracosId'] as String?,
@@ -114,6 +114,7 @@ class Nota {
     if (anexos.isEmpty) return 'Nota vazia';
     return switch (anexos.first.tipo) {
       TipoAnexo.foto => 'Foto',
+      TipoAnexo.documento => 'Documento',
       TipoAnexo.desenho => 'Desenho',
       TipoAnexo.audio => 'Áudio',
     };

@@ -1,0 +1,1 @@
+opencv.js: OpenCV 5.0.0, pacote @techstark/opencv-js 5.0.0-release.1, licença Apache-2.0 (https://opencv.org/license/).
