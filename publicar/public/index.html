@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/">
+  <meta charset="UTF-8">
+  <meta name="description" content="Suas notas e sua agenda no mesmo lugar.">
+  <meta name="theme-color" content="#FFF8EC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1C1113" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Lembraí">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <title>Lembraí</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html { background: #FFF8EC; }
+    #abertura { position: fixed; inset: 0; margin: auto; width: 96px; height: 96px; border-radius: 22px; }
+    @media (prefers-color-scheme: dark) { html { background: #1C1113; } }
+  </style>
+</head>
+<body>
+  <img id="abertura" src="icons/Icon-192.png" alt="">
+  <script>
+    addEventListener('flutter-first-frame', () => document.getElementById('abertura')?.remove());
+
+    // Instalação
+    let pedido = null;
+    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedido = e; });
+    window.lembraiInstalado = () =>
+      matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    window.lembraiInstala = async () => {
+      if (!pedido) return false;
+      pedido.prompt();
+      await pedido.userChoice;
+      pedido = null;
+      return true;
+    };
+    window.lembraiLimpaEndereco = () => history.replaceState(history.state, '', location.pathname);
+
+    // Avisos com o app fechado (ver publicar/).
+    const CHAVE = 'BDEBQkG3rGEarBN5LSulQPbRs0kNt-GfLZZfEXTJ_uT439aSvHDoEYKwqw6BwkQPcqbyVUk7KuAzPDPRTgEYzww';
+    window.lembraiPermissao = () =>
+      'Notification' in window && 'PushManager' in window ? Notification.permission : 'sem-suporte';
+    window.lembraiAssina = async () => {
+      if (await Notification.requestPermission() !== 'granted') return '';
+      const pm = (await navigator.serviceWorker.ready).pushManager;
+      const opcoes = { userVisibleOnly: true, applicationServerKey: CHAVE };
+      let a;
+      try { a = await pm.subscribe(opcoes); } catch (e) {
+        // Chave antiga: troca pela atual.
+        const velha = await pm.getSubscription();
+        if (!velha) throw e;
+        await velha.unsubscribe();
+        a = await pm.subscribe(opcoes);
+      }
+      return JSON.stringify(a);
+    };
+    window.lembraiCancela = async () => {
+      await (await (await navigator.serviceWorker.ready).pushManager.getSubscription())?.unsubscribe();
+    };
+    window.lembraiAvisos = async (codigo, teste) => {
+      try {
+        return (await fetch('/api/avisos', { method: 'POST', body: JSON.stringify({ codigo, teste }) })).ok;
+      } catch (_) { return false; }
+    };
+    navigator.serviceWorker?.addEventListener('message', (e) => {
+      if (e.data?.evento) window.lembraiAoTocar?.(e.data.evento);
+    });
+
+    // Texto de fotos, lido no próprio aparelho. Só baixa no primeiro uso.
+    let leitor = null;
+    window.lembraiLeTexto = async (bytes) => {
+      leitor ??= (async () => {
+        await new Promise((ok, erro) => {
+          const s = document.createElement('script');
+          s.src = 'ocr/tesseract.min.js'; s.onload = ok; s.onerror = erro;
+          document.head.append(s);
+        });
+        const base = new URL('ocr/', document.baseURI).href;
+        return Tesseract.createWorker('por', 1, {
+          workerPath: base + 'worker.min.js',
+          corePath: base + 'tesseract-core-simd-lstm.wasm.js',
+          langPath: base, workerBlobURL: false,
+        });
+      })();
+      try {
+        const r = await (await leitor).recognize(new Blob([bytes]));
+        return r.data.text.trim();
+      } catch (e) { leitor = null; throw e; }
+    };
+
+    // Abrir sem internet: guarda o que esta tela precisou baixar.
+    if ('serviceWorker' in navigator) {
+      addEventListener('load', async () => {
+        await navigator.serviceWorker.register('sw.js');
+        const r = await navigator.serviceWorker.ready;
+        setTimeout(() => r.active.postMessage(
+          [location.origin + location.pathname, ...performance.getEntriesByType('resource').map((x) => x.name)]), 6000);
+      });
+    }
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

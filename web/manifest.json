@@ -1,0 +1,89 @@
+{
+  "id": "./",
+  "name": "Lembraí",
+  "short_name": "Lembraí",
+  "description": "Suas notas e sua agenda no mesmo lugar.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF8EC",
+  "theme_color": "#FFF8EC",
+  "icons": [
+    {
+      "src": "icons/Icon-192.png",
+      "type": "image/png",
+      "purpose": "any",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icons/Icon-512.png",
+      "type": "image/png",
+      "purpose": "any",
+      "sizes": "512x512"
+    },
+    {
+      "src": "icons/Icon-maskable-192.png",
+      "type": "image/png",
+      "purpose": "maskable",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icons/Icon-maskable-512.png",
+      "type": "image/png",
+      "purpose": "maskable",
+      "sizes": "512x512"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Novo compromisso",
+      "url": "./?novo=compromisso",
+      "icons": [
+        {
+          "src": "icons/Icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Nova nota",
+      "url": "./?novo=texto",
+      "icons": [
+        {
+          "src": "icons/Icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Gravar voz",
+      "url": "./?novo=voz",
+      "icons": [
+        {
+          "src": "icons/Icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Nova foto",
+      "url": "./?novo=foto",
+      "icons": [
+        {
+          "src": "icons/Icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "share_target": {
+    "action": "./",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
+}
