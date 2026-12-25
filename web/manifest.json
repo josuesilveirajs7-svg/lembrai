@@ -11,25 +11,25 @@
   "theme_color": "#FFF8EC",
   "icons": [
     {
-      "src": "icons/Icon-192.png",
+      "src": "icons/lembrai-192.png",
       "type": "image/png",
       "purpose": "any",
       "sizes": "192x192"
     },
     {
-      "src": "icons/Icon-512.png",
+      "src": "icons/lembrai-512.png",
       "type": "image/png",
       "purpose": "any",
       "sizes": "512x512"
     },
     {
-      "src": "icons/Icon-maskable-192.png",
+      "src": "icons/lembrai-inteiro-192.png",
       "type": "image/png",
       "purpose": "maskable",
       "sizes": "192x192"
     },
     {
-      "src": "icons/Icon-maskable-512.png",
+      "src": "icons/lembrai-inteiro-512.png",
       "type": "image/png",
       "purpose": "maskable",
       "sizes": "512x512"
@@ -41,7 +41,7 @@
       "url": "./?novo=compromisso",
       "icons": [
         {
-          "src": "icons/Icon-192.png",
+          "src": "icons/lembrai-192.png",
           "sizes": "192x192"
         }
       ]
@@ -51,7 +51,7 @@
       "url": "./?novo=texto",
       "icons": [
         {
-          "src": "icons/Icon-192.png",
+          "src": "icons/lembrai-192.png",
           "sizes": "192x192"
         }
       ]
@@ -61,7 +61,7 @@
       "url": "./?novo=voz",
       "icons": [
         {
-          "src": "icons/Icon-192.png",
+          "src": "icons/lembrai-192.png",
           "sizes": "192x192"
         }
       ]
@@ -71,7 +71,7 @@
       "url": "./?novo=foto",
       "icons": [
         {
-          "src": "icons/Icon-192.png",
+          "src": "icons/lembrai-192.png",
           "sizes": "192x192"
         }
       ]

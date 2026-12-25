@@ -1,5 +1,5 @@
 // Deixa o Lembraí abrir sem internet. Os dados ficam com o Firestore.
-const CACHE = 'lembrai-1';
+const CACHE = 'lembrai-2';
 const FIXOS = ['https://fonts.gstatic.com', 'https://www.gstatic.com'];
 
 const serve = (url) => {
@@ -50,7 +50,7 @@ addEventListener('fetch', (e) => {
 addEventListener('push', (e) => {
   const a = e.data?.json() ?? {};
   e.waitUntil(registration.showNotification(a.titulo || 'Lembraí', {
-    body: a.corpo, icon: 'icons/Icon-192.png', badge: 'icons/selo.png',
+    body: a.corpo, icon: 'icons/lembrai-192.png', badge: 'icons/selo.png',
     tag: a.id, renotify: !!a.id, data: a.id, lang: 'pt-BR',
   }));
 });
