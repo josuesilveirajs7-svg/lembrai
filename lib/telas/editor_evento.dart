@@ -2,10 +2,12 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../estado.dart';
+import '../links.dart';
 import '../modelos.dart';
 import '../tema.dart';
 import 'agenda.dart';
 import 'editor_nota.dart';
+import 'links.dart';
 
 const nomesDias = ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'];
 
@@ -370,6 +372,7 @@ class _EditorEventoState extends State<EditorEvento> {
               style: t.textTheme.titleLarge,
               decoration: const InputDecoration(hintText: 'O que é?'),
             ),
+            LinksDosCampos([_titulo, _local, _descricao]),
             const SizedBox(height: 12),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -519,7 +522,9 @@ class _EditorEventoState extends State<EditorEvento> {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 leading: const Icon(Icons.sticky_note_2_outlined),
-                title: Text(nota?.resumo ?? 'Anexar nota'),
+                title: Text(
+                  nota == null ? 'Anexar nota' : semEnderecos(nota.resumo),
+                ),
                 subtitle: Text(
                   nota == null
                       ? 'Com áudio, foto, desenho ou lista'

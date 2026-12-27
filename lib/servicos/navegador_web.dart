@@ -17,6 +17,12 @@ Future<bool> instala() async => (await _instala().toDart).toDart;
 /// Tira o atalho do endereço, para não repetir a ação ao recarregar.
 void limpaEndereco() => _limpa();
 
+@JS('lembraiAbre')
+external bool _abre(String url);
+
+/// Abre um site em outra aba. Falso se o navegador não deixar.
+bool abreEndereco(String url) => _abre(url);
+
 @JS('lembraiPermissao')
 external String _permissao();
 @JS('lembraiAssina')

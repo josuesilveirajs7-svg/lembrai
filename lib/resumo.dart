@@ -1,5 +1,6 @@
 import 'package:intl/intl.dart';
 
+import 'links.dart';
 import 'modelos.dart';
 
 enum Periodo {
@@ -146,7 +147,7 @@ class Resumo {
     if (ocorrencias.isEmpty) return '';
     if (!atual) {
       if (antesDe.isAfter(agora)) {
-        return 'O primeiro é ${ocorrencias.first.evento.titulo}, '
+        return 'O primeiro é ${semEnderecos(ocorrencias.first.evento.titulo)}, '
             '${_quando(ocorrencias.first)}.';
       }
       return '';
@@ -157,9 +158,10 @@ class Resumo {
         .firstOrNull;
     final prox = ocorrencias.where((o) => o.inicio.isAfter(agora)).firstOrNull;
     final partes = [
-      if (agoraMesmo != null) 'Agora: ${agoraMesmo.evento.titulo}.',
+      if (agoraMesmo != null)
+        'Agora: ${semEnderecos(agoraMesmo.evento.titulo)}.',
       if (prox != null)
-        'O próximo é ${prox.evento.titulo}, ${_quando(prox)}.'
+        'O próximo é ${semEnderecos(prox.evento.titulo)}, ${_quando(prox)}.'
       else if (agoraMesmo == null)
         ocorrencias.every(passou)
             ? 'Todos já passaram.'

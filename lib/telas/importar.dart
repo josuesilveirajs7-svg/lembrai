@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../estado.dart';
 import '../interpretador.dart';
+import '../links.dart';
 import 'editor_evento.dart';
 
 class TelaImportar extends StatefulWidget {
@@ -156,11 +157,11 @@ class _TelaImportarState extends State<TelaImportar> {
                   for (final (i, e) in a.eventos.indexed)
                     ListTile(
                       leading: marca(e.id),
-                      title: Text(e.titulo),
+                      title: Text(semEnderecos(e.titulo)),
                       subtitle: Text(
                         [
                           descreveQuando(e),
-                          if (e.local.isNotEmpty) e.local,
+                          if (e.local.isNotEmpty) semEnderecos(e.local),
                         ].join('\n'),
                       ),
                       onTap: () => abreEvento(
@@ -173,7 +174,7 @@ class _TelaImportarState extends State<TelaImportar> {
                   for (final n in a.notas)
                     ListTile(
                       leading: marca(n.id),
-                      title: Text(n.resumo),
+                      title: Text(semEnderecos(n.resumo)),
                       subtitle: n.itens.isNotEmpty
                           ? Text(n.itens.map((i) => i.texto).join(', '))
                           : n.texto.isEmpty

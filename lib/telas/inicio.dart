@@ -10,6 +10,7 @@ import 'cartao_nota.dart';
 import 'editor_evento.dart';
 import 'editor_nota.dart';
 import 'configuracoes.dart';
+import 'links.dart';
 import 'resumo.dart';
 
 final abaAtual = ValueNotifier(0);
@@ -350,7 +351,7 @@ class _AbaNotasState extends State<AbaNotas> {
                   for (final e in eventos)
                     ListTile(
                       leading: const Icon(Icons.event_outlined),
-                      title: Text(e.titulo),
+                      title: TextoComLinks(e.titulo),
                       subtitle: Text(descreveQuando(e)),
                       onTap: () => abreEvento(context, e),
                     ),

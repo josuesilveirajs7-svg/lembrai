@@ -1,3 +1,4 @@
+import 'links.dart';
 import 'modelos.dart';
 
 /// Lê texto livre em português e separa em compromissos e notas.
@@ -74,6 +75,10 @@ _Achado _analisa(String original, DateTime agora) {
   final r = _Achado();
   var t = semAcento(original);
   var o = original;
+  // Números de um link não são data nem hora.
+  for (final l in achaLinks(original)) {
+    t = t.replaceRange(l.inicio, l.fim, 'x' * (l.fim - l.inicio));
+  }
   final hoje = soData(agora);
 
   // Apaga o trecho reconhecido, para sobrar só o título.
@@ -341,7 +346,9 @@ Evento _monta(_Achado a, DateTime dia) {
   }
   var titulo = _limpa(resto);
   if (titulo.isEmpty) titulo = 'Compromisso';
-  titulo = titulo[0].toUpperCase() + titulo.substring(1);
+  if (achaLinks(titulo).firstOrNull?.inicio != 0) {
+    titulo = titulo[0].toUpperCase() + titulo.substring(1);
+  }
 
   if (!a.temHora) {
     return Evento(

@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../estado.dart';
+import '../links.dart';
 import '../modelos.dart';
 import '../resumo.dart';
 import '../tema.dart';
@@ -10,6 +11,7 @@ import 'configuracoes.dart';
 import 'editor_evento.dart';
 import 'editor_nota.dart';
 import 'inicio.dart';
+import 'links.dart';
 
 String _maiuscula(String s) => s[0].toUpperCase() + s.substring(1);
 
@@ -73,7 +75,7 @@ class _AbaResumoState extends State<AbaResumo> with WidgetsBindingObserver {
     app.salvaNota(n);
     if (feito) {
       avisa(
-        'Feito: $texto',
+        'Feito: ${semEnderecos(texto)}',
         acao: 'Desfazer',
         aoTocar: () => _marca(nota, i, false),
       );
@@ -319,7 +321,7 @@ class _AbaResumoState extends State<AbaResumo> with WidgetsBindingObserver {
                 Icons.repeat,
                 color: corEvento(context, s.evento.cor),
               ),
-              title: Text(s.evento.titulo),
+              title: TextoComLinks(s.evento.titulo),
               subtitle: Text(_descreve(s, r)),
               onTap: () => abreEvento(
                 context,
@@ -342,11 +344,14 @@ class _AbaResumoState extends State<AbaResumo> with WidgetsBindingObserver {
               contentPadding: const EdgeInsets.only(left: 4, right: 16),
               leading: Checkbox(
                 value: false,
-                semanticLabel: 'Marcar ${n.itens[i].texto} como feito',
+                semanticLabel:
+                    'Marcar ${semEnderecos(n.itens[i].texto)} como feito',
                 onChanged: (_) => _marca(n, i, true),
               ),
-              title: Text(n.itens[i].texto),
-              subtitle: n.titulo.trim().isEmpty ? null : Text(n.titulo.trim()),
+              title: TextoComLinks(n.itens[i].texto),
+              subtitle: n.titulo.trim().isEmpty
+                  ? null
+                  : TextoComLinks(n.titulo.trim()),
               onTap: () => abreNota(context, n),
             ),
           ),
@@ -359,11 +364,7 @@ class _AbaResumoState extends State<AbaResumo> with WidgetsBindingObserver {
           cartao(
             ListTile(
               leading: const Icon(Icons.sticky_note_2_outlined),
-              title: Text(
-                n.resumo,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              title: TextoComLinks(n.resumo, maxLines: 1),
               trailing: Text(
                 soData(n.alterada) == r.hoje
                     ? hora(n.alterada)

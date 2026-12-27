@@ -5,6 +5,7 @@ import '../estado.dart';
 import '../modelos.dart';
 import '../tema.dart';
 import 'editor_nota.dart';
+import 'links.dart';
 
 String duracao(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 
@@ -119,20 +120,18 @@ class CartaoNota extends StatelessWidget {
                 spacing: 6,
                 children: [
                   if (nota.titulo.trim().isNotEmpty)
-                    Text(
+                    TextoComLinks(
                       nota.titulo.trim(),
                       maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
                       style: t.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                         height: 1.2,
                       ),
                     ),
                   if (nota.texto.trim().isNotEmpty)
-                    Text(
+                    TextoComLinks(
                       nota.texto.trim(),
                       maxLines: 7,
-                      overflow: TextOverflow.ellipsis,
                       style: t.textTheme.bodyMedium,
                     ),
                   for (final i in itens.take(5))
@@ -150,10 +149,9 @@ class CartaoNota extends StatelessWidget {
                           ),
                         ),
                         Expanded(
-                          child: Text(
+                          child: TextoComLinks(
                             i.texto,
                             maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
                             style: i.feito
                                 ? TextStyle(
                                     color: suave,
@@ -168,6 +166,12 @@ class CartaoNota extends StatelessWidget {
                     Text(
                       'mais ${itens.length - 5}',
                       style: TextStyle(fontSize: 12, color: suave),
+                    ),
+                  if (nota.lixeira == null)
+                    BotoesLinks(
+                      [nota.titulo, nota.texto],
+                      maximo: 1,
+                      margem: EdgeInsets.zero,
                     ),
                   for (final a in audios.take(2))
                     Row(

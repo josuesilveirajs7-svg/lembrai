@@ -39,6 +39,15 @@
     };
     window.lembraiLimpaEndereco = () => history.replaceState(history.state, '', location.pathname);
 
+    // Links das notas e da agenda.
+    window.lembraiAbre = (url) => {
+      if (!/^https?:\/\//i.test(url)) return false;
+      const w = window.open(url, '_blank');
+      if (!w) return false;
+      try { w.opener = null; } catch (_) {}
+      return true;
+    };
+
     // Avisos com o app fechado (ver publicar/).
     const CHAVE = 'BDEBQkG3rGEarBN5LSulQPbRs0kNt-GfLZZfEXTJ_uT439aSvHDoEYKwqw6BwkQPcqbyVUk7KuAzPDPRTgEYzww';
     window.lembraiPermissao = () =>

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../links.dart';
 import '../modelos.dart';
 
 class Aviso {
@@ -34,12 +35,12 @@ List<Aviso> proximosAvisos(
       avisos.add(
         Aviso(
           q,
-          o.evento.titulo,
+          semEnderecos(o.evento.titulo),
           [
             o.evento.diaInteiro
                 ? dia
                 : '$dia, ${DateFormat.Hm().format(o.inicio)}',
-            if (o.evento.local.isNotEmpty) o.evento.local,
+            if (o.evento.local.isNotEmpty) semEnderecos(o.evento.local),
           ].join(' · '),
           o.evento.id,
         ),

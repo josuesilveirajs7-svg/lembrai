@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../links.dart';
 import '../modelos.dart';
 import '../tema.dart';
 
@@ -37,7 +38,7 @@ class WidgetInicial {
         for (final o in prox)
           {
             'id': o.evento.id,
-            'titulo': o.evento.titulo,
+            'titulo': semEnderecos(o.evento.titulo),
             'inicio': o.inicio.millisecondsSinceEpoch,
             'fim': (o.evento.diaInteiro ? somaDias(soData(o.fim), 1) : o.fim)
                 .millisecondsSinceEpoch,
@@ -45,7 +46,8 @@ class WidgetInicial {
           },
       ],
       'notas': [
-        for (final n in ns.take(4)) {'id': n.id, 'titulo': n.resumo},
+        for (final n in ns.take(4))
+          {'id': n.id, 'titulo': semEnderecos(n.resumo)},
       ],
     });
   }

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 bool get instalado => true;
 Future<bool> instala() async => false;
 void limpaEndereco() {}
+bool abreEndereco(String url) => false;
 String permissaoAvisos() => 'sem-suporte';
 Future<String> assinaAvisos() async => '';
 Future<void> cancelaAvisos() async {}

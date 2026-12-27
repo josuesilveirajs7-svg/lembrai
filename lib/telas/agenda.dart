@@ -2,10 +2,12 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../estado.dart';
+import '../links.dart';
 import '../modelos.dart';
 import '../tema.dart';
 import 'configuracoes.dart';
 import 'editor_evento.dart';
+import 'links.dart';
 
 final diaSelecionado = ValueNotifier(soData(DateTime.now()));
 
@@ -306,15 +308,21 @@ class LinhaEvento extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(e.titulo, style: t.textTheme.titleMedium),
+                      TextoComLinks(e.titulo, style: t.textTheme.titleMedium),
                       if (!e.diaInteiro || e.local.isNotEmpty)
-                        Text(
+                        TextoComLinks(
                           [
                             if (!e.diaInteiro) 'até ${hora(o.fim)}',
                             if (e.local.isNotEmpty) e.local,
                           ].join(' · '),
                           style: TextStyle(color: suave),
                         ),
+                      BotoesLinks([
+                        e.titulo,
+                        e.local,
+                        e.descricao,
+                        ?app.nota(e.notaId)?.comoTexto,
+                      ]),
                     ],
                   ),
                 ),
@@ -385,8 +393,8 @@ class _HorasState extends State<_Horas> {
             ),
             child: Text(
               widget.dias == 1 && !curto
-                  ? '${o.evento.titulo}\n${hora(o.inicio)} às ${hora(o.fim)}'
-                  : o.evento.titulo,
+                  ? '${semEnderecos(o.evento.titulo)}\n${hora(o.inicio)} às ${hora(o.fim)}'
+                  : semEnderecos(o.evento.titulo),
               overflow: TextOverflow.fade,
               softWrap: !curto,
               style: TextStyle(

@@ -16,6 +16,7 @@ import '../tema.dart';
 import 'cartao_nota.dart';
 import 'desenho.dart';
 import 'editor_evento.dart';
+import 'links.dart';
 import 'scanner.dart';
 
 enum Captura { texto, lista, voz, desenho, foto, scanner }
@@ -560,6 +561,11 @@ class _EditorNotaState extends State<EditorNota> {
                       ),
                       decoration: semBorda.copyWith(hintText: 'Título'),
                     ),
+                    LinksDosCampos([
+                      _titulo,
+                      _texto,
+                      for (final x in _itens) x.c,
+                    ]),
                     for (final (i, x) in _itens.indexed)
                       Row(
                         key: ObjectKey(x),
