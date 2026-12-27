@@ -149,7 +149,7 @@ class CartaoNota extends StatelessWidget {
                           ),
                         ),
                         Expanded(
-                          child: TextoComLinks(
+                          child: ItemComLink(
                             i.texto,
                             maxLines: 2,
                             style: i.feito

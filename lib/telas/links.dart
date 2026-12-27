@@ -113,7 +113,26 @@ class _TextoComLinksState extends State<TextoComLinks> {
   }
 }
 
-/// Botões "Abrir" para os links dos textos. Nada aparece se não houver links.
+class _BotaoLink extends StatelessWidget {
+  final Link link;
+  final String rotulo;
+  const _BotaoLink(this.link, this.rotulo);
+  @override
+  Widget build(BuildContext context) => FilledButton.tonalIcon(
+    style: FilledButton.styleFrom(
+      minimumSize: const Size(0, 40),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
+    onPressed: () => abreSite(link),
+    onLongPress: () => copiaLink(link),
+    icon: const Icon(Icons.open_in_new, size: 18),
+    label: Text(rotulo, maxLines: 1, overflow: TextOverflow.ellipsis),
+  );
+}
+
+/// Botões para os links dos textos. Nada aparece se não houver links. Com mais
+/// de um, cada botão leva o texto que acompanha o link ("Aula 1").
 class BotoesLinks extends StatelessWidget {
   final Iterable<String> textos;
   final int maximo;
@@ -126,7 +145,13 @@ class BotoesLinks extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    final links = linksDe(textos);
+    final vistos = <String>{};
+    final links = [
+      for (final x in textos)
+        for (final t in trechosDe(x))
+          for (final l in t.links)
+            if (vistos.add('${l.uri}')) (l, t.rotulo(l)),
+    ];
     if (links.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: margem,
@@ -135,22 +160,8 @@ class BotoesLinks extends StatelessWidget {
         runSpacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          for (final l in links.take(maximo))
-            FilledButton.tonalIcon(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 40),
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              onPressed: () => abreSite(l),
-              onLongPress: () => copiaLink(l),
-              icon: const Icon(Icons.open_in_new, size: 18),
-              label: Text(
-                links.length == 1 ? 'Abrir link' : 'Abrir ${l.nome}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+          for (final (l, r) in links.take(maximo))
+            _BotaoLink(l, links.length == 1 ? 'Abrir link' : r),
           if (links.length > maximo) Text('mais ${links.length - maximo}'),
         ],
       ),
@@ -158,7 +169,169 @@ class BotoesLinks extends StatelessWidget {
   }
 }
 
-/// Nos editores: os links do que está escrito, atualizados enquanto se digita.
+/// Cada linha do texto com o botão do seu link logo embaixo.
+class LeituraComLinks extends StatelessWidget {
+  final String texto;
+  final TextStyle? style;
+  const LeituraComLinks(this.texto, {super.key, this.style});
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final t in trechosDe(texto)) ...[
+        if (t.texto.isNotEmpty || t.links.isEmpty) Text(t.texto, style: style),
+        if (t.links.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 10),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final l in t.links)
+                  _BotaoLink(
+                    l,
+                    t.links.length == 1 && t.texto.isNotEmpty
+                        ? 'Abrir link'
+                        : 'Abrir ${l.nome}',
+                  ),
+              ],
+            ),
+          ),
+      ],
+    ],
+  );
+}
+
+/// Item de lista em telas de leitura: o texto e, embaixo, "Abrir link".
+class ItemComLink extends StatelessWidget {
+  final String texto;
+  final int? maxLines;
+  final TextStyle? style;
+  const ItemComLink(this.texto, {super.key, this.maxLines, this.style});
+  @override
+  Widget build(BuildContext context) {
+    final trechos = trechosDe(texto);
+    final links = [for (final t in trechos) ...t.links];
+    final limpo = trechos.map((t) => t.texto).join('\n').trim();
+    final cor = Theme.of(context).colorScheme.primary;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (limpo.isNotEmpty || links.isEmpty)
+          Text(
+            limpo,
+            style: style,
+            maxLines: maxLines,
+            overflow: maxLines == null ? null : TextOverflow.ellipsis,
+          ),
+        for (final l in links)
+          InkWell(
+            onTap: () => abreSite(l),
+            onLongPress: () => copiaLink(l),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 6,
+                children: [
+                  Icon(Icons.open_in_new, size: 16, color: cor),
+                  Flexible(
+                    child: Text(
+                      links.length == 1 && limpo.isNotEmpty
+                          ? 'Abrir link'
+                          : 'Abrir ${l.nome}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: cor, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Campo de texto que, fora da edição, mostra os links como botões. Tocar no
+/// texto volta a editar, com o endereço completo.
+class CampoComLinks extends StatefulWidget {
+  final TextEditingController controle;
+  final FocusNode foco;
+  final TextStyle? style;
+  final Widget campo;
+  const CampoComLinks({
+    super.key,
+    required this.controle,
+    required this.foco,
+    required this.campo,
+    this.style,
+  });
+  @override
+  State<CampoComLinks> createState() => _CampoComLinksState();
+}
+
+class _CampoComLinksState extends State<CampoComLinks> {
+  late bool _edita = widget.foco.hasFocus;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.foco.addListener(_mudou);
+  }
+
+  @override
+  void dispose() {
+    widget.foco.removeListener(_mudou);
+    super.dispose();
+  }
+
+  void _mudou() {
+    if (mounted) setState(() => _edita = widget.foco.hasFocus);
+  }
+
+  void _comeca() {
+    setState(() => _edita = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.foco.requestFocus();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.controle,
+    builder: (context, _) {
+      final texto = widget.controle.text;
+      if (achaLinks(texto).isEmpty) return widget.campo;
+      if (_edita) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            widget.campo,
+            BotoesLinks([texto], margem: EdgeInsets.zero),
+          ],
+        );
+      }
+      return Semantics(
+        hint: 'Toque para editar',
+        child: InkWell(
+          onTap: _comeca,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: LeituraComLinks(
+              texto,
+              style: widget.style ?? Theme.of(context).textTheme.bodyLarge,
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// No compromisso: os links do que está escrito, atualizados enquanto se digita.
 class LinksDosCampos extends StatelessWidget {
   final List<TextEditingController> campos;
   const LinksDosCampos(this.campos, {super.key});
@@ -166,7 +339,14 @@ class LinksDosCampos extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge(campos),
     builder: (context, _) {
-      final links = linksDe([for (final c in campos) c.text]);
+      final vistos = <String>{};
+      final links = [
+        for (final x in campos)
+          for (final t in trechosDe(x.text))
+            for (final l in t.links)
+              if (vistos.add('${l.uri}')) (l, t),
+      ];
+      final varios = links.length > 1;
       if (links.isEmpty) return const SizedBox.shrink();
       final c = Theme.of(context).colorScheme;
       return Padding(
@@ -174,7 +354,7 @@ class LinksDosCampos extends StatelessWidget {
         child: Column(
           spacing: 8,
           children: [
-            for (final l in links)
+            for (final (l, t) in links)
               Material(
                 color: c.secondaryContainer,
                 borderRadius: BorderRadius.circular(14),
@@ -185,7 +365,7 @@ class LinksDosCampos extends StatelessWidget {
                   contentPadding: const EdgeInsets.only(left: 16, right: 4),
                   leading: const Icon(Icons.open_in_new),
                   title: Text(
-                    'Abrir ${l.nome}',
+                    varios ? t.rotulo(l) : 'Abrir ${l.nome}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontWeight: FontWeight.w600),

@@ -321,7 +321,14 @@ class LinhaEvento extends StatelessWidget {
                         e.titulo,
                         e.local,
                         e.descricao,
-                        ?app.nota(e.notaId)?.comoTexto,
+                        if (app.nota(e.notaId) case final n?) ...[
+                          n.titulo,
+                          n.texto,
+                          for (final i in n.itens)
+                            if (!i.feito) i.texto,
+                          for (final i in n.itens)
+                            if (i.feito) i.texto,
+                        ],
                       ]),
                     ],
                   ),

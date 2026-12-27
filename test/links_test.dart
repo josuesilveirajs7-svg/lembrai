@@ -66,6 +66,24 @@ void main() {
     expect(semEnderecos('Ver https://youtu.be/1?si=2 já'), 'Ver YouTube já');
   });
 
+  test('cada link fica com o texto dele', () {
+    List<(String, int)> t(String s) => [
+      for (final x in trechosDe(s)) (x.texto, x.links.length),
+    ];
+    expect(t('Ortografia I (24min) https://a.com/1'), [
+      ('Ortografia I (24min)', 1),
+    ]);
+    expect(t('Aula 1: https://a.com/1\nAula 2\nhttps://a.com/2\nfim'), [
+      ('Aula 1', 1),
+      ('Aula 2', 1),
+      ('fim', 0),
+    ]);
+    expect(t('https://a.com'), [('', 1)]);
+    expect(t('https://a.com - Aula'), [('Aula', 1)]);
+    expect(t('ver https://youtu.be/1 hoje'), [('ver YouTube hoje', 1)]);
+    expect(t('a\n\n- b'), [('a', 0), ('', 0), ('- b', 0)]);
+  });
+
   test('números do link não viram data nem hora', () {
     const url = 'https://site.com/2026/05/10/15:30/hoje-segunda?t=8h';
     final e = interpretaFrase(
@@ -145,7 +163,7 @@ void main() {
       app.salvaEvento(evento('Aula', obs: 'sala: $url')..notaId = n.id);
       abaAtual.value = 2;
       await t.pumpAndSettle();
-      for (final nome in ['Abrir YouTube', 'Abrir b.com']) {
+      for (final nome in ['sala', 'Abrir b.com']) {
         await t.tap(
           find
               .descendant(
@@ -159,6 +177,28 @@ void main() {
       await fim(t);
     });
 
+    testWidgets('agenda mostra primeiro as aulas por fazer', (t) async {
+      await abre(t);
+      final n = Nota(
+        itens: [
+          ItemLista('Aula 1 https://c.com/1', true),
+          ItemLista('Aula 2 https://c.com/2'),
+        ],
+      );
+      app.salvaNota(n);
+      app.salvaEvento(evento('Estudar')..notaId = n.id);
+      abaAtual.value = 2;
+      await t.pumpAndSettle();
+      final nomes = t.widgetList<Text>(
+        find.descendant(
+          of: find.byType(LinhaEvento).last,
+          matching: find.textContaining('Aula'),
+        ),
+      );
+      expect([for (final x in nomes) x.data], ['Aula 2', 'Aula 1']);
+      await fim(t);
+    });
+
     testWidgets('editor mostra o link enquanto se digita', (t) async {
       await abre(t);
       await t.tap(find.text('Texto'));
@@ -169,11 +209,58 @@ void main() {
       expect(find.textContaining('Abrir'), findsNothing);
       await t.enterText(campo, 'ver $url');
       await t.pump();
-      await t.tap(find.text('Abrir YouTube'));
+      await t.tap(find.text('Abrir link'));
       expect(abertos, [url]);
       expect(t.takeException(), isNull);
       await t.pump(const Duration(seconds: 1));
       expect(app.notas.single.texto, 'ver $url', reason: 'guarda o original');
+      await fim(t);
+    });
+
+    testWidgets('lista de aulas: nome e, embaixo, o link de cada uma', (
+      t,
+    ) async {
+      await abre(t);
+      app.salvaNota(
+        Nota(
+          titulo: 'Português',
+          itens: [
+            for (var i = 1; i <= 3; i++) ItemLista('Aula $i https://c.com/$i'),
+          ],
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('Português'));
+      await t.pumpAndSettle();
+      final botoes = find.descendant(
+        of: find.byType(CampoComLinks),
+        matching: find.text('Abrir link'),
+      );
+      expect(botoes, findsNWidgets(3));
+      for (var i = 1; i <= 3; i++) {
+        final nome = t.getRect(find.text('Aula $i').last);
+        final botao = t.getRect(botoes.at(i - 1));
+        expect(botao.top, greaterThan(nome.bottom - 1));
+        if (i < 3) {
+          expect(
+            botao.bottom,
+            lessThan(t.getRect(find.text('Aula ${i + 1}').last).top),
+          );
+        }
+      }
+      await t.tap(botoes.at(1));
+      expect(abertos, ['https://c.com/2']);
+      // Tocar no nome edita, com o endereço completo.
+      await t.tap(find.text('Aula 2').last);
+      await t.pumpAndSettle();
+      final campo = find.widgetWithText(TextField, 'Aula 2 https://c.com/2');
+      await t.enterText(campo, 'Aula dois https://c.com/22');
+      await t.pump(const Duration(seconds: 1));
+      expect(app.notas.single.itens[1].texto, 'Aula dois https://c.com/22');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await t.pumpAndSettle();
+      expect(find.text('Aula dois'), findsWidgets);
+      expect(t.takeException(), isNull);
       await fim(t);
     });
 

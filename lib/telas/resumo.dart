@@ -348,7 +348,7 @@ class _AbaResumoState extends State<AbaResumo> with WidgetsBindingObserver {
                     'Marcar ${semEnderecos(n.itens[i].texto)} como feito',
                 onChanged: (_) => _marca(n, i, true),
               ),
-              title: TextoComLinks(n.itens[i].texto),
+              title: ItemComLink(n.itens[i].texto),
               subtitle: n.titulo.trim().isEmpty
                   ? null
                   : TextoComLinks(n.titulo.trim()),

@@ -119,16 +119,6 @@ List<Link> achaLinks(String texto) {
   return saida;
 }
 
-/// Os links de vários textos, sem repetir.
-List<Link> linksDe(Iterable<String> textos) {
-  final vistos = <String>{};
-  return [
-    for (final t in textos)
-      for (final l in achaLinks(t))
-        if (vistos.add('${l.uri}')) l,
-  ];
-}
-
 /// O mesmo texto com o nome curto no lugar de cada endereço comprido.
 String semEnderecos(String texto) {
   final b = StringBuffer();
@@ -142,3 +132,55 @@ String semEnderecos(String texto) {
   b.write(texto.substring(i));
   return b.toString();
 }
+
+/// Um texto e os links que pertencem a ele: "Aula 1" e o endereço da aula.
+class Trecho {
+  final String texto;
+  final List<Link> links;
+  const Trecho(this.texto, this.links);
+
+  /// O que escrever quando é preciso dizer qual link é este.
+  String rotulo(Link l) =>
+      texto.isEmpty || links.length > 1 ? 'Abrir ${l.nome}' : texto;
+}
+
+final _pontas = RegExp(r'^[\s\-–—:|,;>•]+|[\s\-–—:|,;>(\[]+$');
+
+/// Separa o texto por linha, com os links de cada uma. O endereço sozinho numa
+/// linha pertence ao texto da linha de cima.
+List<Trecho> trechosDe(String texto) {
+  final saida = <Trecho>[];
+  for (final linha in texto.split('\n')) {
+    final links = achaLinks(linha);
+    if (links.isEmpty) {
+      saida.add(Trecho(linha.trimRight(), const []));
+      continue;
+    }
+    // Nas pontas o endereço sai; no meio da frase fica o nome curto.
+    final b = StringBuffer();
+    var i = 0;
+    for (final l in links) {
+      b.write(linha.substring(i, l.inicio));
+      if (_temPalavra(linha.substring(0, l.inicio)) &&
+          _temPalavra(linha.substring(l.fim))) {
+        b.write(l.nome);
+      }
+      i = l.fim;
+    }
+    b.write(linha.substring(i));
+    final resto = b
+        .toString()
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .replaceAll(_pontas, '');
+    final limpo = _temPalavra(resto) ? resto : '';
+    final cima = saida.lastOrNull;
+    if (limpo.isEmpty && cima != null && cima.texto.trim().isNotEmpty) {
+      saida.last = Trecho(cima.texto, [...cima.links, ...links]);
+    } else {
+      saida.add(Trecho(limpo, links));
+    }
+  }
+  return saida;
+}
+
+bool _temPalavra(String s) => RegExp(r'[\wÀ-ÿ]').hasMatch(s);

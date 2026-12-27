@@ -54,7 +54,7 @@ class _EditorNotaState extends State<EditorNota> {
   late final Nota n = widget.nota;
   late final _titulo = TextEditingController(text: n.titulo);
   late final _texto = TextEditingController(text: n.texto);
-  final _focoTexto = FocusNode();
+  final _focoTitulo = FocusNode(), _focoTexto = FocusNode();
   late final List<_Item> _itens = [for (final i in n.itens) _Item(i)];
   final _ditado = Ditado();
   Timer? _espera;
@@ -114,6 +114,7 @@ class _EditorNotaState extends State<EditorNota> {
     _ditado.dispose();
     _titulo.dispose();
     _texto.dispose();
+    _focoTitulo.dispose();
     _focoTexto.dispose();
     for (final i in _itens) {
       i.dispose();
@@ -551,24 +552,28 @@ class _EditorNotaState extends State<EditorNota> {
                         key: ValueKey(a.id),
                         aoApagar: () => _removeAnexo(a),
                       ),
-                    TextField(
-                      controller: _titulo,
-                      onChanged: (_) => _mudou(),
-                      textCapitalization: TextCapitalization.sentences,
-                      maxLines: null,
+                    CampoComLinks(
+                      controle: _titulo,
+                      foco: _focoTitulo,
                       style: t.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
-                      decoration: semBorda.copyWith(hintText: 'Título'),
+                      campo: TextField(
+                        controller: _titulo,
+                        focusNode: _focoTitulo,
+                        onChanged: (_) => _mudou(),
+                        textCapitalization: TextCapitalization.sentences,
+                        maxLines: null,
+                        style: t.textTheme.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                        decoration: semBorda.copyWith(hintText: 'Título'),
+                      ),
                     ),
-                    LinksDosCampos([
-                      _titulo,
-                      _texto,
-                      for (final x in _itens) x.c,
-                    ]),
                     for (final (i, x) in _itens.indexed)
                       Row(
                         key: ObjectKey(x),
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Checkbox(
                             value: x.item.feito,
@@ -578,20 +583,33 @@ class _EditorNotaState extends State<EditorNota> {
                             },
                           ),
                           Expanded(
-                            child: TextField(
-                              controller: x.c,
-                              focusNode: x.foco,
-                              onChanged: (_) => _mudou(),
-                              onSubmitted: (_) => _novoItem(i),
-                              textCapitalization: TextCapitalization.sentences,
-                              textInputAction: TextInputAction.next,
-                              style: x.item.feito
-                                  ? TextStyle(
-                                      decoration: TextDecoration.lineThrough,
-                                      color: t.colorScheme.onSurfaceVariant,
-                                    )
-                                  : null,
-                              decoration: semBorda.copyWith(hintText: 'Item'),
+                            child: CampoComLinks(
+                              controle: x.c,
+                              foco: x.foco,
+                              style: t.textTheme.bodyLarge?.copyWith(
+                                decoration: x.item.feito
+                                    ? TextDecoration.lineThrough
+                                    : null,
+                                color: x.item.feito
+                                    ? t.colorScheme.onSurfaceVariant
+                                    : null,
+                              ),
+                              campo: TextField(
+                                controller: x.c,
+                                focusNode: x.foco,
+                                onChanged: (_) => _mudou(),
+                                onSubmitted: (_) => _novoItem(i),
+                                textCapitalization:
+                                    TextCapitalization.sentences,
+                                textInputAction: TextInputAction.next,
+                                style: x.item.feito
+                                    ? TextStyle(
+                                        decoration: TextDecoration.lineThrough,
+                                        color: t.colorScheme.onSurfaceVariant,
+                                      )
+                                    : null,
+                                decoration: semBorda.copyWith(hintText: 'Item'),
+                              ),
                             ),
                           ),
                           IconButton(
@@ -616,16 +634,21 @@ class _EditorNotaState extends State<EditorNota> {
                           label: const Text('Adicionar item'),
                         ),
                       ),
-                    TextField(
-                      controller: _texto,
-                      focusNode: _focoTexto,
-                      onChanged: (_) => _mudou(),
-                      textCapitalization: TextCapitalization.sentences,
-                      keyboardType: TextInputType.multiline,
-                      maxLines: null,
-                      minLines: _itens.isEmpty ? 8 : 2,
+                    CampoComLinks(
+                      controle: _texto,
+                      foco: _focoTexto,
                       style: t.textTheme.bodyLarge?.copyWith(height: 1.5),
-                      decoration: semBorda.copyWith(hintText: 'Escreva aqui'),
+                      campo: TextField(
+                        controller: _texto,
+                        focusNode: _focoTexto,
+                        onChanged: (_) => _mudou(),
+                        textCapitalization: TextCapitalization.sentences,
+                        keyboardType: TextInputType.multiline,
+                        maxLines: null,
+                        minLines: _itens.isEmpty ? 8 : 2,
+                        style: t.textTheme.bodyLarge?.copyWith(height: 1.5),
+                        decoration: semBorda.copyWith(hintText: 'Escreva aqui'),
+                      ),
                     ),
                     if (n.etiquetas.isNotEmpty)
                       Wrap(
